@@ -31,3 +31,5 @@ impl Set<T>
   val intersection : &self -> &Set<T> -> Set<&T>
   /// What is in this set but not in the other.
   val difference : &self -> &Set<T> -> Set<&T>
+  /// Is every item of this set in the other? An empty set is a part of every set.
+  val is_subset : &self -> &Set<T> -> bool

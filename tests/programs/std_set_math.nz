@@ -5,4 +5,6 @@ let main () =
   print "#{first} #{again} #{s.len} #{s.contains "a"}"
   let t = Set.from ["b", "a", "b"]
   print "#{(s.union t).to_vector:?} #{(t.difference s).to_vector:?} #{(t.intersection s).to_vector:?}"
+  let empty: Set<String> = Set.new
+  print "#{s.is_subset t} #{t.is_subset s} #{t.is_subset t} #{empty.is_subset t} #{empty.is_subset empty} #{s.is_subset empty}"
   print "#{Math.gcd 12 18} #{Math.lcm 4 6} #{Math.lerp 0.0 10.0 0.25}"

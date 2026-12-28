@@ -39,6 +39,7 @@ impl<T: Eq + Hash> Set<T>
 
   let intersection &self (other: &Set<T>) : Set<&T> = self.lent_if other true
   let difference &self (other: &Set<T>) : Set<&T> = self.lent_if other false
+  let is_subset &self (other: &Set<T>) = self.all fun value -> other.contains value
 
   let lent_if &self (other: &Set<T>) (is_there: bool) : Set<&T> =
     let mut items = Map.new
