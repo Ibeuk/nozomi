@@ -1,0 +1,12 @@
+/// Minus zero is the smaller of the two zeros, and NaN gives the other number.
+let main () =
+  let nan: f64 = 0.0 / 0.0
+  print "#{0.0.min (-0.0)} #{(-0.0).min 0.0} #{0.0.max (-0.0)} #{(-0.0).max 0.0}"
+  print "#{nan.min 1.0} #{1.0.min nan} #{nan.max 1.0} #{1.0.max nan}"
+  print "#{nan.min (-0.0)} #{(-0.0).min nan} #{nan.max (-0.0)} #{(-0.0).max nan} #{nan.min 0.0} #{nan.max 0.0}"
+  let zero: f32 = 0.0
+  let minus_zero: f32 = -0.0
+  let nan32: f32 = 0.0 / 0.0
+  let one32: f32 = 1.0
+  print "#{zero.min minus_zero} #{minus_zero.min zero} #{zero.max minus_zero} #{minus_zero.max zero}"
+  print "#{nan32.min one32} #{one32.min nan32} #{nan32.max one32} #{one32.max nan32}"

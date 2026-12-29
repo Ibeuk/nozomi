@@ -72,20 +72,20 @@ pub unsafe trait Plain: Copy {
     fn times_of(self, o: Self) -> Self;
 }
 // SAFETY: these are the numbers.
-macro_rules! plain { (|$a:ident, $b:ident| $plus:expr, $minus:expr, $times:expr; $($t:ident: $x:ident => $flag:expr, $from:expr;)*) => { $( unsafe impl Plain for $t {
+macro_rules! plain { (|$a:ident, $b:ident| $less:expr, $more:expr, $plus:expr, $minus:expr, $times:expr; $($t:ident: $x:ident => $flag:expr, $from:expr;)*) => { $( unsafe impl Plain for $t {
     const ZERO: Self = 0 as $t;
     const ONE: Self = 1 as $t;
     const IS_SIGNED: bool = (-1.0f64) as $t != 0 as $t;
     const IS_FLOAT: bool = 0.5f64 as $t != 0 as $t;
     #[inline(always)] fn flag(self) -> i64 { let $x = self; $flag }
     #[inline(always)] fn from_flag($x: i64) -> Self { $from }
-    #[inline(always)] fn less_of(self, o: Self) -> Self { $t::min(self, o) }
-    #[inline(always)] fn more_of(self, o: Self) -> Self { $t::max(self, o) }
+    #[inline(always)] fn less_of(self, $b: Self) -> Self { let $a = self; $less }
+    #[inline(always)] fn more_of(self, $b: Self) -> Self { let $a = self; $more }
     #[inline(always)] fn plus_of(self, $b: Self) -> Self { let $a = self; $plus }
     #[inline(always)] fn minus_of(self, $b: Self) -> Self { let $a = self; $minus }
     #[inline(always)] fn times_of(self, $b: Self) -> Self { let $a = self; $times }
 } )* } }
-plain! { |a, b| a.wrapping_add(b), a.wrapping_sub(b), a.wrapping_mul(b);
+plain! { |a, b| a.min(b), a.max(b), a.wrapping_add(b), a.wrapping_sub(b), a.wrapping_mul(b);
     i8: x => x as i64, x as i8;
     i16: x => x as i64, x as i16;
     i32: x => x as i64, x as i32;
@@ -95,7 +95,12 @@ plain! { |a, b| a.wrapping_add(b), a.wrapping_sub(b), a.wrapping_mul(b);
     u32: x => x as i32 as i64, x as u32;
     u64: x => x as i64, x as u64;
 }
-plain! { |a, b| a + b, a - b, a * b;
+// Minus zero is the smaller of the two zeros, on every processor. If one is NaN, the
+// other one is the answer, as Rust already does.
+plain! { |a, b|
+    { let x = a.min(b); if a == b && a == 0.0 && (a.is_sign_negative() || b.is_sign_negative()) { -0.0 } else { x } },
+    { let x = a.max(b); if a == b && a == 0.0 && (!a.is_sign_negative() || !b.is_sign_negative()) { 0.0 } else { x } },
+    a + b, a - b, a * b;
     f32: x => x.to_bits() as i32 as i64, f32::from_bits(x as u32);
     f64: x => x.to_bits() as i64, f64::from_bits(x as u64);
 }

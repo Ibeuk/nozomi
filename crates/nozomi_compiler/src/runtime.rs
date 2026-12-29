@@ -372,8 +372,18 @@ pub fn float_pow<T: Float>(a: T, b: T) -> T {
 pub fn float_is_nan<T: Float>(x: T) -> bool { x.f64().is_nan() }
 pub fn float_is_infinite<T: Float>(x: T) -> bool { x.f64().is_infinite() }
 pub fn float_is_finite<T: Float>(x: T) -> bool { x.f64().is_finite() }
-pub fn float_min<T: Float>(a: T, b: T) -> T { T::of(a.f64().min(b.f64())) }
-pub fn float_max<T: Float>(a: T, b: T) -> T { T::of(a.f64().max(b.f64())) }
+/// Minus zero is the smaller of the two zeros, on every processor. Which zero Rust
+/// gives is left open, so it is settled here. If one is NaN, Rust gives the other one.
+pub fn float_min<T: Float>(a: T, b: T) -> T {
+    let (a, b) = (a.f64(), b.f64());
+    let x = a.min(b);
+    T::of(if a == b && a == 0.0 && (a.is_sign_negative() || b.is_sign_negative()) { -0.0 } else { x })
+}
+pub fn float_max<T: Float>(a: T, b: T) -> T {
+    let (a, b) = (a.f64(), b.f64());
+    let x = a.max(b);
+    T::of(if a == b && a == 0.0 && (!a.is_sign_negative() || !b.is_sign_negative()) { 0.0 } else { x })
+}
 pub fn float_mul_add<T: Float>(x: T, a: T, b: T) -> T { x.mul_add(a, b) }
 pub fn float_ieee_eq<T: Float>(a: T, b: T) -> bool { a.f64() == b.f64() }
 pub fn float_total_cmp<T: Float>(a: T, b: T) -> i32 { a.f64().total_cmp(&b.f64()) as i32 }

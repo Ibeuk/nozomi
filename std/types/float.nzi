@@ -56,9 +56,9 @@ impl Float
   /// that by itself, because it can change the last digit.
   val mul_add : self -> Self -> Self -> Self
 
-  /// The smaller one of two. If one is NaN, the other one.
+  /// The smaller one of two. Minus zero is smaller than zero. If one is NaN, the other one.
   val min : self -> Self -> Self
-  /// The larger one of two. If one is NaN, the other one.
+  /// The larger one of two. Zero is larger than minus zero. If one is NaN, the other one.
   val max : self -> Self -> Self
   /// Is it no number, as `0.0 / 0.0` is?
   val is_nan : self -> bool

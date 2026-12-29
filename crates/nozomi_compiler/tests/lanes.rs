@@ -94,9 +94,7 @@ macro_rules! same { ($($t:ident: $all:expr;)*) => { $( impl Same for $t {
     const ALL: &[Self] = &$all;
     #[allow(unused_comparisons)]
     fn is_same(self, o: Self) -> bool {
-        // Which zero is less than the other is up to Rust, and Miri takes either.
-        let is_bitwise = self.to_ne_bytes() == o.to_ne_bytes() || cfg!(miri) && self == o;
-        is_bitwise || self != self && o != o
+        self.to_ne_bytes() == o.to_ne_bytes() || self != self && o != o
     }
 } )* } }
 macro_rules! signed {
@@ -282,7 +280,11 @@ macro_rules! whole_numbers { ($($t:ident: $($n:literal)*;)*) => { $( $( {
 } )* )* } }
 macro_rules! floats { ($($t:ident: $($n:literal)*;)*) => { $( $( {
     const N: usize = $n;
-    any_number::<$t, N>($t::min, $t::max);
+    // Minus zero is the smaller of the two zeros. If one is NaN, the other one.
+    any_number::<$t, N>(
+        |a, b| { let x = a.min(b); if a == b && a == 0.0 && (a.is_sign_negative() || b.is_sign_negative()) { -0.0 } else { x } },
+        |a, b| { let x = a.max(b); if a == b && a == 0.0 && (!a.is_sign_negative() || !b.is_sign_negative()) { 0.0 } else { x } },
+    );
 
     for (a, b) in inputs::<$t, N>() {
         let (x, y) = (lanes_load::<$t, N>(&a[..], 0, ""), lanes_load::<$t, N>(&b[..], 0, ""));

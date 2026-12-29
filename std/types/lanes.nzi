@@ -21,9 +21,11 @@ impl Lanes
   val less : self -> Self -> Mask
   /// Which lanes are greater than those of the other one?
   val greater : self -> Self -> Mask
-  /// The smaller number of each lane.
+  /// The smaller number of each lane. For floats, minus zero is smaller than zero, and
+  /// NaN gives the other number.
   val min : self -> Self -> Self
-  /// The larger number of each lane.
+  /// The larger number of each lane. For floats, zero is larger than minus zero, and
+  /// NaN gives the other number.
   val max : self -> Self -> Self
   /// The numbers without their signs.
   val abs : self -> Self

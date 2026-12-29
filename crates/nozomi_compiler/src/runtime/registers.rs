@@ -213,14 +213,24 @@ mod registers {
         #[inline(always)] fn smaller(a: Register, b: Register) -> Register { registers::choose(size_of::<Self>(), Self::less(b, a), b, a) }
         #[inline(always)] fn larger(a: Register, b: Register) -> Register { registers::choose(size_of::<Self>(), Self::less(a, b), b, a) }
     } }
-    /// `min` gives the second number if one is NaN, but it should be the other one. Of two zeros
-    /// it is the second, as for one number.
+    /// `min` gives the second number if one is NaN, but it should be the other one. Of two
+    /// zeros it is also the second, but minus zero is always the smaller one, as on ARM.
+    /// Taking both orders and joining them with `or` or `and` settles the zeros. NaN is
+    /// taken care of for both numbers first, or the joining would mix its bits in.
     macro_rules! float_lane { ($t:ident $all:ident $equal:ident $less:ident $min:ident $max:ident $unordered:ident $add:ident $sub:ident $mul:ident $div:ident $root:ident) => { impl Lane for $t {
         #[inline(always)] fn everywhere(x: $t) -> Register { unsafe { std::mem::transmute(std::arch::x86_64::$all(x)) } }
         #[inline(always)] fn equal(a: Register, b: Register) -> Register { with!($equal a b) }
         #[inline(always)] fn less(a: Register, b: Register) -> Register { with!($less a b) }
-        #[inline(always)] fn smaller(a: Register, b: Register) -> Register { registers::choose(size_of::<Self>(), with!($unordered b b), a, with!($min a b)) }
-        #[inline(always)] fn larger(a: Register, b: Register) -> Register { registers::choose(size_of::<Self>(), with!($unordered b b), a, with!($max a b)) }
+        #[inline(always)] fn smaller(a: Register, b: Register) -> Register {
+            registers::choose(size_of::<Self>(), with!($unordered a a), b,
+                registers::choose(size_of::<Self>(), with!($unordered b b), a,
+                    registers::or(with!($min a b), with!($min b a))))
+        }
+        #[inline(always)] fn larger(a: Register, b: Register) -> Register {
+            registers::choose(size_of::<Self>(), with!($unordered a a), b,
+                registers::choose(size_of::<Self>(), with!($unordered b b), a,
+                    registers::and(with!($max a b), with!($max b a))))
+        }
         #[inline(always)] fn plus(a: Register, b: Register) -> Register { with!($add a b) }
         #[inline(always)] fn minus(a: Register, b: Register) -> Register { with!($sub a b) }
         #[inline(always)] fn times(a: Register, b: Register) -> Register { with!($mul a b) }
@@ -328,19 +338,8 @@ mod registers {
     }
     #[inline(always)] pub fn places(_: Register) -> Option<super::Places> { None }
 
-    /// Miri takes any of two equal zeros. Here it is the one that the processor takes.
-    macro_rules! float_registers { ($t:ident) => { impl Lane for $t {
-        #[cfg(miri)]
-        fn smaller(a: Register, b: Register) -> Register { one_by_one(a, b, |a: $t, b: $t| match a == b {
-            true => if cfg!(target_arch = "x86_64") || b.is_sign_negative() { b } else { a },
-            false => a.less_of(b),
-        }) }
-        #[cfg(miri)]
-        fn larger(a: Register, b: Register) -> Register { one_by_one(a, b, |a: $t, b: $t| match a == b {
-            true => if cfg!(target_arch = "x86_64") || a.is_sign_negative() { b } else { a },
-            false => a.more_of(b),
-        }) }
-    }
-    impl FloatLane for $t {} } }
+    /// The smaller and the larger of two numbers are the ones of `less_of` and `more_of`,
+    /// which give minus zero as the smaller zero and NaN as the other number, Miri too.
+    macro_rules! float_registers { ($t:ident) => { impl Lane for $t {} impl FloatLane for $t {} } }
     macro_rules! whole_registers { ($t:ident) => { impl Lane for $t {} impl WholeLane for $t {} } }
 }
