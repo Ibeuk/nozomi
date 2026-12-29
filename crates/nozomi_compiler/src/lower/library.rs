@@ -594,9 +594,14 @@ impl<'a> Lowerer<'a> {
                 };
                 step("steps.reversed", vec![items], elem, span)
             }
-            "take" | "skip" => {
+            "take" | "skip" | "step_by" => {
                 let n = self.arg_as(&a(0), &usize_);
-                step(if name == "take" { "steps.take" } else { "steps.skip" }, vec![items, n], elem, span)
+                let name = match name {
+                    "take" => "steps.take",
+                    "skip" => "steps.skip",
+                    _ => "steps.step_by",
+                };
+                step(name, vec![items, n], elem, span)
             }
             "zip" => {
                 let o = self.arg(&a(0), None);

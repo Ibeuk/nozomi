@@ -3575,6 +3575,7 @@ impl{args} nz::Show for {name}{args} {{
                         | "steps.windows"
                         | "steps.chunks_of"
                         | "steps.windows_of"
+                        | "steps.step_by"
                 );
                 let f = format!("nz::{}{turbofish}", n.replace('.', "_"));
                 // Both Vectors can have borrows in them.

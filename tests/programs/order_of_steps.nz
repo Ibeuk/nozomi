@@ -59,6 +59,8 @@ let steps (xs: &Vector<i64>) =
   print "#{xs.map a |> .windows 2 |> .map (fun pair -> c pair[1]) |> .take 2:?}"
   title "chunk_by"
   print "#{xs.map a |> .chunk_by (fun x y -> y - x == 1) |> .map (fun run -> c run[0]) |> .take 1:?}"
+  title "step_by"
+  print "#{xs.map a |> .step_by 2 |> .map c:?}"
   title "iter"
   print "#{xs.map a |> .iter |> .map c |> .take 1:?}"
   title "collect"

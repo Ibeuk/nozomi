@@ -1728,7 +1728,7 @@ pub fn items_last<T>(mut it: impl DoubleEndedIterator<Item = T>) -> Option<T> { 
 pub fn items_get<T>(mut it: impl Iterator<Item = T>, i: usize) -> Option<T> { it.nth(i) }
 // The steps of a chain. They do nothing until something asks for an item. Their
 // types have a name, so Rust knows that dropping one doesn't use what it borrows.
-use std::iter::{Copied, Enumerate, Filter, FilterMap, FlatMap, Map as Mapped, Skip, Take, Zip};
+use std::iter::{Copied, Enumerate, Filter, FilterMap, FlatMap, Map as Mapped, Skip, StepBy, Take, Zip};
 pub fn steps_map<I: Iterator, U, F: FnMut(I::Item) -> U>(it: I, f: F) -> Mapped<I, F> { it.map(f) }
 pub fn steps_filter<I: Iterator, F: FnMut(&I::Item) -> bool>(it: I, f: F) -> Filter<I, F> { it.filter(f) }
 pub fn steps_filter_copied<I: Iterator<Item: Copy>, F: FnMut(I::Item) -> bool>(it: I, f: F) -> FilterCopied<I, F> { FilterCopied(it, f) }
@@ -1736,6 +1736,10 @@ pub fn steps_enumerate<I: Iterator>(it: I) -> Enumerate<I> { it.enumerate() }
 pub fn steps_reversed<I: DoubleEndedIterator>(it: I) -> std::iter::Rev<I> { it.rev() }
 pub fn steps_take<I: Iterator>(it: I, n: usize) -> Take<I> { it.take(n) }
 pub fn steps_skip<I: Iterator>(it: I, n: usize) -> Skip<I> { it.skip(n) }
+pub fn steps_step_by<I: Iterator>(it: I, n: usize, at: &str) -> StepBy<I> {
+    if n == 0 { trap("`step_by` needs a step of at least 1", at) }
+    it.step_by(n)
+}
 pub fn steps_zip<A: Iterator, B: Iterator>(a: A, b: B) -> Zip<A, B> { a.zip(b) }
 pub fn steps_zip_in_turn<A: Iterator, B: Iterator>(a: A, b: B) -> InTurn<A, B> { InTurn(a, b) }
 pub fn steps_next<W, T, F: FnMut(&mut W) -> Option<T>>(walk: W, next: F) -> Next<W, F> { Next(walk, next) }

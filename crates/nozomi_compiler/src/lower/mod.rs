@@ -768,7 +768,7 @@ fn step(e: &ast::Expr) -> Option<(&ast::Expr, &str, &[ast::Arg])> {
 
 /// Is the first argument a number, and not a function that looks at the items?
 fn takes_count(name: &str) -> bool {
-    matches!(name, "take" | "skip" | "chunks" | "windows" | "top" | "top_by")
+    matches!(name, "take" | "skip" | "step_by" | "chunks" | "windows" | "top" | "top_by")
 }
 
 fn diverges(e: &Expr) -> bool {

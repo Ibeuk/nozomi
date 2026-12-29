@@ -1,0 +1,14 @@
+//! Every second item, every third hour.
+
+let main () =
+  print "#{["a", "b", "c", "d", "e"].step_by 2:?}"
+  print "#{(0i32..12).step_by 3:?}"
+
+  let none: Vector<u32> = []
+  let one = [7u32]
+  print "#{none.step_by 2:?} #{one.step_by 2:?} #{one.step_by 1:?}"
+  print "#{[1u32, 2, 3, 4, 5].step_by 5:?} #{[1u32, 2, 3].step_by 9:?}"
+
+  let words = ["aa", "ab", "ba", "bb", "ca"]
+  print "#{words.step_by 2:?}"
+  print "#{(0i32..20).filter (_ % 2 == 0) |> .step_by 3 |> .map (fun n -> n * 10):?}"

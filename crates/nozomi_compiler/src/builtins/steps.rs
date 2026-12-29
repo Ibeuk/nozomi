@@ -20,6 +20,7 @@ pub fn takes_steps(name: &str) -> bool {
             | "reversed"
             | "take"
             | "skip"
+            | "step_by"
             | "take_while"
             | "skip_while"
             | "chunks"
@@ -73,6 +74,8 @@ enum Step<'a> {
     Enumerate(Before<'a>, i64),
     Take(Before<'a>, i64),
     Skip(Before<'a>, i64),
+    /// The step, and whether an item has gone out yet.
+    StepBy(Before<'a>, i64, bool),
     /// Without the step before it at the end.
     TakeWhile(Option<Before<'a>>, Value<'a>, Span),
     /// Without the test when an item didn't pass it.
@@ -123,6 +126,13 @@ impl<'a> Steps<'a> {
             "enumerate" => Step::Enumerate(before, 0),
             "take" => Step::Take(before, as_place(&arg()?, span)?),
             "skip" => Step::Skip(before, as_place(&arg()?, span)?),
+            "step_by" => {
+                let step = as_place(&arg()?, span)?;
+                if step == 0 {
+                    return err(span, "`step_by` needs a step of at least 1");
+                }
+                Step::StepBy(before, step, false)
+            }
             "take_while" => Step::TakeWhile(Some(before), arg()?, span.clone()),
             "skip_while" => Step::SkipWhile(before, Some(arg()?), span.clone()),
             "chunks" | "windows" => {
@@ -212,6 +222,17 @@ impl<'a> Steps<'a> {
                     }
                 }
 
+                before.next(it)?
+            }
+            Step::StepBy(before, step, started) => {
+                if *started {
+                    for _ in 1..*step {
+                        if before.next(it)?.is_none() {
+                            return Ok(None);
+                        }
+                    }
+                }
+                *started = true;
                 before.next(it)?
             }
             Step::TakeWhile(before, test, span) => {
