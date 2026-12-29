@@ -1,0 +1,4 @@
+/// The lower end above the upper one stops the program, with the ends named.
+let main () =
+  let lower: i32 = 10
+  print "#{5i32.clamp lower 0}"

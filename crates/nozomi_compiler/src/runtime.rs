@@ -355,6 +355,18 @@ stops! {
 }
 pub fn int_min<T: Ord>(a: T, b: T) -> T { a.min(b) }
 pub fn int_max<T: Ord>(a: T, b: T) -> T { a.max(b) }
+pub fn int_clamp<T: Ord + Copy + Show>(x: T, lo: T, hi: T, at: &str) -> T {
+    if lo > hi { clamp_ends(&lo, &hi, at) }
+    x.max(lo).min(hi)
+}
+stops! {
+    fn clamp_ends(lo: &dyn Show, hi: &dyn Show, at: &str) {
+        let (mut lo_text, mut hi_text) = (String::new(), String::new());
+        lo.debug(&mut lo_text);
+        hi.debug(&mut hi_text);
+        trap(&format!("`clamp` needs its lower end at or below its upper end, found {} and {}", &*lo_text, &*hi_text), at)
+    }
+}
 macro_rules! float_fns { ($($name:ident $f:ident)*) => { $(pub fn $name<T: Float>(x: T) -> T { T::of(x.f64().$f()) })* } }
 pub trait Float: Copy { fn f64(self) -> f64; fn of(x: f64) -> Self; fn mul_add(self, a: Self, b: Self) -> Self; }
 impl Float for f64 { fn f64(self) -> f64 { self } fn of(x: f64) -> f64 { x } fn mul_add(self, a: f64, b: f64) -> f64 { f64::mul_add(self, a, b) } }
@@ -384,6 +396,12 @@ pub fn float_max<T: Float>(a: T, b: T) -> T {
 }
 /// Then equal numbers are joined: only the signs of two zeros can differ in them.
 const ZEROS_ARE_OPEN: bool = cfg!(any(miri, not(target_arch = "aarch64")));
+pub fn float_clamp<T: Float>(x: T, lo: T, hi: T, at: &str) -> T {
+    let (x, lo, hi) = (x.f64(), lo.f64(), hi.f64());
+
+    if !(lo <= hi) { clamp_ends(&lo, &hi, at) }
+    if x.is_nan() { T::of(x) } else { float_max(float_min(T::of(x), T::of(hi)), T::of(lo)) }
+}
 pub fn float_mul_add<T: Float>(x: T, a: T, b: T) -> T { x.mul_add(a, b) }
 pub fn float_ieee_eq<T: Float>(a: T, b: T) -> bool { a.f64() == b.f64() }
 pub fn float_total_cmp<T: Float>(a: T, b: T) -> i32 { a.f64().total_cmp(&b.f64()) as i32 }

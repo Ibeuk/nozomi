@@ -132,7 +132,6 @@ fn instead(kind: &str, name: &str) -> Option<String> {
             return Some(format!("write `f64.from x |> .{name}`"));
         }
         ("float", "log") => "`.ln` is the natural logarithm, and there are `.log2` and `.log10`",
-        ("int" | "float", "clamp") => "write `x.max low |> .min high`",
         ("int", "times") => "write `for _ in 0..x`",
         ("int", "to_f" | "to_float") => "write `f64.from x`",
         ("float", "to_i" | "to_int" | "trunc") => "`i64.truncate_from x` drops what is after the point",

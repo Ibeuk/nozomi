@@ -1,0 +1,12 @@
+/// `clamp` keeps a number between two others, for whole numbers and floats.
+let main () =
+  print "#{12i32.clamp 0 10} #{(-3i32).clamp 0 10} #{5i32.clamp 0 10} #{5i32.clamp 5 5}"
+  let wanted: u8 = 200
+  print "#{wanted.clamp 0 100} #{wanted.clamp 210 255}"
+  print "#{0.7f64.clamp 0.0 1.0} #{1.7f64.clamp 0.0 1.0} #{(-0.7f64).clamp 0.0 1.0}"
+  print "#{(-0.0).clamp 0.0 1.0} #{0.0.clamp (-1.0) (-0.0)} #{(-0.0).clamp (-0.0) 0.0}"
+  let nan: f64 = 0.0 / 0.0
+  print "#{nan.clamp 0.0 1.0} #{f64.INFINITY.clamp 0.0 1.0} #{(-f64.INFINITY).clamp 0.0 1.0}"
+  let small: f32 = 1.7
+  let tiny: f32 = -0.7
+  print "#{small.clamp 0.0 1.0} #{tiny.clamp 0.0 1.0} #{[12i32, -3i32].map (fun x -> x.clamp 0 10):?}"

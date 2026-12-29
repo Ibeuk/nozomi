@@ -65,6 +65,9 @@ impl Float
   val min : self -> Self -> Self
   /// The larger one of two. Zero is larger than minus zero. If one is NaN, the other one.
   val max : self -> Self -> Self
+  /// The number kept between two others: `0.7f64.clamp 0.0 1.0` is 0.7. If the
+  /// lower end is above the upper one, or either end is NaN, the program stops.
+  val clamp : self -> Self -> Self -> Self
   /// Is it no number, as `0.0 / 0.0` is?
   val is_nan : self -> bool
   /// Is it above or below all numbers, as `1.0 / 0.0` is?

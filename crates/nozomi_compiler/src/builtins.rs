@@ -28,7 +28,7 @@ pub const STAND_INS: &[&str] = &[
     "String: len is_empty lower upper trim trim_start trim_end lines words chars bytes parse clone share push_str push clear contains starts_with ends_with split replace repeat find find_from parse_base get",
     "Vector: len is_empty pop first last last_mut clone share sum count max min reverse reversed sort enumerate push get contains insert remove swap split_off map filter fold any all find join zip sort_by sort_with extend take skip",
     "Map: len is_empty keys values clone get get_mut insert remove contains_key",
-    "integers: abs pow min max; floats: sqrt abs floor ceil round trunc fract ieee_eq min max mul_add total_cmp; char: is_digit is_alphabetic is_alphanumeric is_whitespace is_uppercase is_lowercase is_punctuation to_digit lower upper",
+    "integers: abs pow min max clamp; floats: sqrt abs floor ceil round trunc fract ieee_eq min max clamp mul_add total_cmp; char: is_digit is_alphabetic is_alphanumeric is_whitespace is_uppercase is_lowercase is_punctuation to_digit lower upper",
     "Option: is_some is_none unwrap expect unwrap_or unwrap_or_else map; Result: is_ok is_err unwrap expect unwrap_or map map_err",
     "Vector.new Vector.from Vector.filled Map.new String.new String.from String.with_capacity, <int>.from <int>.try_from f64.from, <int>.MAX <int>.MIN f64.PI",
     "Io.read_line Io.read_all Io.write_bytes",
@@ -858,6 +858,7 @@ const WITH_ARGS: &[&str] = &[
     "int.pow",
     "int.min",
     "int.max",
+    "int.clamp",
     "int.rotate_left",
     "int.rotate_right",
     "float.atan2",
@@ -865,6 +866,7 @@ const WITH_ARGS: &[&str] = &[
     "float.ieee_eq",
     "float.min",
     "float.max",
+    "float.clamp",
     "float.mul_add",
     "float.total_cmp",
     "opt.expect",
@@ -1641,6 +1643,15 @@ pub fn call<'a>(
         }
         "int.min" => Ok(Value::whole(as_whole(&r, span)?.min(as_whole(&a(0)?, span)?))),
         "int.max" => Ok(Value::whole(as_whole(&r, span)?.max(as_whole(&a(0)?, span)?))),
+        "int.clamp" => {
+            let (x, lo, hi) = (as_whole(&r, span)?, as_whole(&a(0)?, span)?, as_whole(&a(1)?, span)?);
+
+            if lo > hi {
+                err(span, format!("`clamp` needs its lower end at or below its upper end, found {lo} and {hi}"))
+            } else {
+                Ok(Value::whole(x.max(lo).min(hi)))
+            }
+        }
         "float.mul_add" => {
             let number = |v: &Value<'a>| {
                 v.as_float().map_or_else(|| err(span, format!("expected a float, found {}", v.type_name())), Ok)
@@ -1652,6 +1663,22 @@ pub fn call<'a>(
                 Value::Single(_) => Value::float((x as f32).mul_add(y as f32, z as f32).into(), true),
                 _ => Value::float(x.mul_add(y, z), false),
             })
+        }
+        "float.clamp" => {
+            let Some(x) = r.as_float() else { return err(span, "`clamp` needs a float") };
+            let bound = |v: Value<'a>| {
+                v.as_float().map_or_else(|| err(span, format!("expected a float, found {}", v.type_name())), Ok)
+            };
+            let (lo, hi) = (bound(a(0)?)?, bound(a(1)?)?);
+
+            if !(lo <= hi) {
+                err(span, format!("`clamp` needs its lower end at or below its upper end, found {lo} and {hi}"))
+            } else {
+                Ok(Value::float(
+                    if x.is_nan() { x } else { float_max(float_min(x, hi), lo) },
+                    matches!(r, Value::Single(_)),
+                ))
+            }
         }
         "float.sqrt" | "float.abs" | "float.floor" | "float.ceil" | "float.round" | "float.trunc" | "float.fract"
         | "float.ieee_eq" | "float.min" | "float.max" | "float.total_cmp" | "float.sin" | "float.cos" | "float.tan"

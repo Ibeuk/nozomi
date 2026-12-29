@@ -33,6 +33,9 @@ impl Integer
   val min : self -> Self -> Self
   /// The larger one of two.
   val max : self -> Self -> Self
+  /// The number kept between two others: `12i32.clamp 0 10` is 10. If the lower
+  /// end is above the upper one, the program stops.
+  val clamp : self -> Self -> Self -> Self
 
   /// How many bits are set.
   val count_ones : self -> u32

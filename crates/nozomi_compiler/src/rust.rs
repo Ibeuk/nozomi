@@ -3338,6 +3338,8 @@ impl{args} nz::Show for {name}{args} {{
                         | "items.sum_fits"
                         | "items.max"
                         | "items.min"
+                        | "int.clamp"
+                        | "float.clamp"
                         | "int.abs"
                         | "int.pow"
                         | "string.parse_base"

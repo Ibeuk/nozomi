@@ -924,7 +924,7 @@ const BUILT_IN: &str = "len is_empty lower upper trim trim_start trim_end clone 
     reverse reversed sort enumerate insert remove map filter filter_map flat_map take_while skip_while chunks windows \
     fold any all join zip sort_by sort_with swap split_off \
     extend take skip read write drop_in_place add copy_from as_const is_null spawn spawn_isolated load store \
-    fetch_add fetch_sub keys values contains_key abs pow mul_add sqrt floor ceil round trunc fract ieee_eq total_cmp is_digit \
+    fetch_add fetch_sub keys values contains_key abs pow mul_add sqrt floor ceil round trunc fract clamp ieee_eq total_cmp is_digit \
     is_alphabetic is_alphanumeric is_whitespace is_uppercase is_lowercase is_punctuation to_digit is_some is_none unwrap expect \
     unwrap_or unwrap_or_else is_ok is_err map_err new default from filled with_capacity from_utf8 cores scope \
     read_line read_all write_bytes null_mut null from_mut from_ref truncate_from try_from MAX MIN INFINITY PI get_mut last_mut \
@@ -1036,6 +1036,7 @@ pub(super) fn builtin_method(key: &str, name: &str) -> Option<&'static str> {
         ("int", "abs") => "N -> N",
         ("int", "pow") => "N -> u32 -> N",
         ("int", "min" | "max") => "N -> N -> N",
+        ("int", "clamp") => "N -> N -> N -> N",
         ("int", "count_ones" | "leading_zeros" | "trailing_zeros") => "N -> u32",
         ("int", "rotate_left" | "rotate_right") => "N -> u32 -> N",
         ("int", "to_le_bytes" | "to_be_bytes") => "N -> Vector<u8>",
@@ -1044,6 +1045,7 @@ pub(super) fn builtin_method(key: &str, name: &str) -> Option<&'static str> {
         ("float", "is_nan" | "is_infinite" | "is_finite") => "N -> bool",
         ("float", "ieee_eq") => "N -> N -> bool",
         ("float", "min" | "max" | "pow" | "atan2") => "N -> N -> N",
+        ("float", "clamp") => "N -> N -> N -> N",
         ("float", "mul_add") => "N -> N -> N -> N",
         ("float", "total_cmp") => "N -> N -> i32",
         (
