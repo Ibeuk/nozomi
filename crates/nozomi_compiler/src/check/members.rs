@@ -353,7 +353,7 @@ impl<'a> Checker<'a> {
             // What the interpreter needs to know about numbers.
             match (name, &ret) {
                 ("abs" | "pow" | "sum", _) => self.int_ops.push((span.clone(), (*ret).clone())),
-                _ if key == "int" => self.int_ops.push((span.clone(), rt.clone())),
+                _ if matches!(key, "int" | "uint") => self.int_ops.push((span.clone(), rt.clone())),
                 ("parse" | "parse_base", t) => {
                     if let Ty::Con(_, parts) = &**t {
                         self.int_ops.push((span.clone(), parts[0].clone()));
@@ -931,7 +931,7 @@ const BUILT_IN: &str = "len is_empty lower upper trim trim_start trim_end clone 
     unwrap_or unwrap_or_else is_ok is_err map_err new default from filled with_capacity from_utf8 cores scope \
     read_line read_all write_bytes null_mut null from_mut from_ref truncate_from try_from MAX MIN INFINITY PI get_mut last_mut \
     sin cos tan asin acos atan atan2 exp ln log2 log10 is_nan is_infinite is_finite count_ones leading_zeros trailing_zeros \
-    rotate_left rotate_right to_le_bytes to_be_bytes from_le_bytes from_be_bytes";
+    rotate_left rotate_right div_ceil is_power_of_two next_power_of_two to_le_bytes to_be_bytes from_le_bytes from_be_bytes";
 
 /// The names and signatures of what a built-in type has: its methods, or what
 /// comes after its own name.
@@ -952,6 +952,8 @@ pub fn builtin_signature(tn: &str, name: &str, is_static: bool) -> Option<&'stat
 
 pub(super) fn builtin_key(tn: &str) -> &str {
     match tn {
+        // `div_ceil` and the powers of two are for these alone, for now.
+        "u8" | "u16" | "u32" | "u64" | "usize" => "uint",
         t if INTS.contains(&t) => "int",
         t if FLOATS.contains(&t) => "float",
         "Range" => "Vector",
@@ -1036,13 +1038,16 @@ pub(super) fn builtin_method(key: &str, name: &str) -> Option<&'static str> {
         ("Map", "get" | "get_mut" | "remove") => "Map<K, V> -> K -> V?",
         ("Map", "insert") => "Map<K, V> -> K -> V -> V?",
         ("Map", "contains_key") => "Map<K, V> -> K -> bool",
-        ("int", "abs") => "N -> N",
-        ("int", "pow") => "N -> u32 -> N",
-        ("int", "min" | "max") => "N -> N -> N",
-        ("int", "clamp") => "N -> N -> N -> N",
-        ("int", "count_ones" | "leading_zeros" | "trailing_zeros") => "N -> u32",
-        ("int", "rotate_left" | "rotate_right") => "N -> u32 -> N",
-        ("int", "to_le_bytes" | "to_be_bytes") => "N -> Vector<u8>",
+        ("int" | "uint", "abs") => "N -> N",
+        ("int" | "uint", "pow") => "N -> u32 -> N",
+        ("int" | "uint", "min" | "max") => "N -> N -> N",
+        ("int" | "uint", "clamp") => "N -> N -> N -> N",
+        ("int" | "uint", "count_ones" | "leading_zeros" | "trailing_zeros") => "N -> u32",
+        ("int" | "uint", "rotate_left" | "rotate_right") => "N -> u32 -> N",
+        ("int" | "uint", "to_le_bytes" | "to_be_bytes") => "N -> Vector<u8>",
+        ("uint", "div_ceil") => "N -> N -> N",
+        ("uint", "is_power_of_two") => "N -> bool",
+        ("uint", "next_power_of_two") => "N -> N",
         ("float", "sqrt" | "abs" | "floor" | "ceil" | "round" | "trunc" | "fract") => "N -> N",
         ("float", "sin" | "cos" | "tan" | "asin" | "acos" | "atan" | "exp" | "ln" | "log2" | "log10") => "N -> N",
         ("float", "is_nan" | "is_infinite" | "is_finite") => "N -> bool",

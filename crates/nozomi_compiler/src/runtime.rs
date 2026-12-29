@@ -72,6 +72,9 @@ pub trait Int: Num + Ord {
     fn abs(self, at: &str) -> Self;
     fn pow(self, e: u32, at: &str) -> Self;
     fn ones(self) -> u32;
+    fn div_ceil(self, o: Self, at: &str) -> Self;
+    fn is_power_of_two(self) -> bool;
+    fn next_power_of_two(self, at: &str) -> Self;
     fn zeros(self) -> [u32; 2];
     fn turn(self, left: u32) -> Self;
     fn bytes(self, is_little: bool) -> Vector<u8>;
@@ -167,6 +170,16 @@ macro_rules! ints { ($($t:ident)*) => { $(
             match self.checked_pow(e) { Some(x) => x, None => trap("integer overflow in `pow`", at) }
         }
         #[inline(always)] fn ones(self) -> u32 { self.count_ones() }
+        fn div_ceil(self, o: Self, at: &str) -> Self {
+            if o == 0 { trap("division by zero", at) }
+            if self % o != 0 && (self % o > 0) == (o > 0) { self / o + 1 } else { self / o }
+        }
+        #[inline(always)] fn is_power_of_two(self) -> bool { self > 0 && self.count_ones() == 1 }
+        fn next_power_of_two(self, at: &str) -> Self {
+            let one: $t = 1;
+            let made = if self <= one { Some(one) } else { one.checked_shl($t::BITS - (self - one).leading_zeros()) };
+            match made { Some(n) => n, None => trap("integer overflow in `next_power_of_two`", at) }
+        }
         /// Before the first bit that is set, and after the last one.
         #[inline(always)] fn zeros(self) -> [u32; 2] { [self.leading_zeros(), self.trailing_zeros()] }
         #[inline(always)] fn turn(self, left: u32) -> Self { self.rotate_left(left) }
@@ -339,6 +352,9 @@ pub fn char_try_from(x: impl Number) -> Result<char, String> {
 pub fn int_abs<T: Int>(x: T, at: &str) -> T { x.abs(at) }
 pub fn int_pow<T: Int>(x: T, e: u32, at: &str) -> T { x.pow(e, at) }
 pub fn int_count_ones<T: Int>(x: T) -> u32 { x.ones() }
+pub fn int_div_ceil<T: Int>(x: T, o: T, at: &str) -> T { x.div_ceil(o, at) }
+pub fn int_is_power_of_two<T: Int>(x: T) -> bool { x.is_power_of_two() }
+pub fn int_next_power_of_two<T: Int>(x: T, at: &str) -> T { x.next_power_of_two(at) }
 pub fn int_leading_zeros<T: Int>(x: T) -> u32 { x.zeros()[0] }
 pub fn int_trailing_zeros<T: Int>(x: T) -> u32 { x.zeros()[1] }
 pub fn int_rotate_left<T: Int>(x: T, n: u32) -> T { x.turn(n) }

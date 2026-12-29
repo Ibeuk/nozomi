@@ -28,7 +28,7 @@ pub const STAND_INS: &[&str] = &[
     "String: len is_empty lower upper trim trim_start trim_end lines words chars bytes parse clone share push_str push clear contains starts_with ends_with split replace repeat find find_from parse_base get",
     "Vector: len is_empty pop first last last_mut clone share sum count max min reverse reversed sort enumerate push get contains insert remove swap split_off map filter fold any all find join zip sort_by sort_with extend take skip",
     "Map: len is_empty keys values clone get get_mut insert remove contains_key",
-    "integers: abs pow min max clamp; floats: sqrt abs floor ceil round trunc fract ieee_eq min max clamp mul_add total_cmp; char: is_digit is_alphabetic is_alphanumeric is_whitespace is_uppercase is_lowercase is_punctuation to_digit lower upper",
+    "integers: abs pow min max clamp div_ceil is_power_of_two next_power_of_two; floats: sqrt abs floor ceil round trunc fract ieee_eq min max clamp mul_add total_cmp; char: is_digit is_alphabetic is_alphanumeric is_whitespace is_uppercase is_lowercase is_punctuation to_digit lower upper",
     "Option: is_some is_none unwrap expect unwrap_or unwrap_or_else map; Result: is_ok is_err unwrap expect unwrap_or map map_err",
     "Vector.new Vector.from Vector.filled Map.new String.new String.from String.with_capacity, <int>.from <int>.try_from f64.from, <int>.MAX <int>.MIN f64.PI",
     "Io.read_line Io.read_all Io.write_bytes",
@@ -697,6 +697,8 @@ const ZERO_ARG: &[&str] = &[
     "map.clone",
     "map.share",
     "int.abs",
+    "int.is_power_of_two",
+    "int.next_power_of_two",
     "int.count_ones",
     "int.leading_zeros",
     "int.trailing_zeros",
@@ -896,6 +898,7 @@ const WITH_ARGS: &[&str] = &[
     "int.min",
     "int.max",
     "int.clamp",
+    "int.div_ceil",
     "int.rotate_left",
     "int.rotate_right",
     "float.atan2",
@@ -1654,8 +1657,16 @@ pub fn call<'a>(
             };
             of.map(Value::whole).ok_or(()).or_else(|_| err(span, what()))
         }
-        "int.count_ones" | "int.leading_zeros" | "int.trailing_zeros" | "int.rotate_left" | "int.rotate_right"
-        | "int.to_le_bytes" | "int.to_be_bytes" => {
+        "int.count_ones"
+        | "int.leading_zeros"
+        | "int.trailing_zeros"
+        | "int.rotate_left"
+        | "int.rotate_right"
+        | "int.to_le_bytes"
+        | "int.to_be_bytes"
+        | "int.div_ceil"
+        | "int.is_power_of_two"
+        | "int.next_power_of_two" => {
             let n = as_whole(&r, span)?;
             let ty = it.int_ops.get(span).map_or_else(|| some_int_type(&[n]), |t| t.name);
             let times = || a(0).and_then(|n| as_int(&n, span)).map(|n| n as u32);
@@ -1669,6 +1680,32 @@ pub fn call<'a>(
                     "int.count_ones" => count(x.count_ones()),
                     "int.leading_zeros" => count(x.leading_zeros()),
                     "int.trailing_zeros" => count(x.trailing_zeros()),
+                    "int.div_ceil" => {
+                        let y = as_whole(&a(0)?, span)?.bits() as T;
+                        let one: T = 1;
+
+                        if y == 0 {
+                            err(span, "division by zero")
+                        } else if x % y != 0 && (x % y > 0) == (y > 0) {
+                            Ok(Value::whole(Whole::from(x / y + one)))
+                        } else {
+                            Ok(Value::whole(Whole::from(x / y)))
+                        }
+                    }
+                    "int.is_power_of_two" => Ok(Value::Bool(x > 0 && x.count_ones() == 1)),
+                    "int.next_power_of_two" => {
+                        let one: T = 1;
+                        let made = if x <= one {
+                            Some(one)
+                        } else {
+                            one.checked_shl(T::BITS - (x - one).leading_zeros())
+                        };
+
+                        match made {
+                            Some(n) => Ok(Value::whole(Whole::from(n))),
+                            None => err(span, "integer overflow in `next_power_of_two`"),
+                        }
+                    }
                     "int.rotate_left" => Ok(Value::whole(Whole::from(x.rotate_left(times()?)))),
                     "int.rotate_right" => Ok(Value::whole(Whole::from(x.rotate_right(times()?)))),
                     "int.to_le_bytes" => list(&x.to_le_bytes()),

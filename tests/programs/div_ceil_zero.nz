@@ -1,0 +1,4 @@
+/// Dividing by zero stops the program, as `/` does.
+let main () =
+  let nothing: u32 = 0
+  print "#{101u32.div_ceil nothing}"

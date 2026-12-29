@@ -123,22 +123,25 @@ fn instead(kind: &str, name: &str) -> Option<String> {
         ("Option", "filter") => "write `match x with`, and an arm such as `| Some n when n > 3 -> …`",
         ("Option", "is_some_and") => "write `x.map f |> .unwrap_or false`",
         ("Option", "if_present") => "write `if let Some v = x then …`",
-        ("int", "checked_add" | "checked_sub" | "checked_mul" | "overflowing_add" | "overflowing_mul") => {
+        ("int" | "uint", "checked_add" | "checked_sub" | "checked_mul" | "overflowing_add" | "overflowing_mul") => {
             "too large a number stops the program: calculate with `i128.from x`, and `i64.try_from` says if it fits"
         }
-        ("int", "is_even" | "even") => "write `x % 2 == 0`",
-        ("int", "is_odd" | "odd") => "write `x % 2 != 0`",
-        ("int", "sin" | "cos" | "tan" | "asin" | "acos" | "atan" | "exp" | "ln" | "log2" | "log10" | "sqrt") => {
+        ("int" | "uint", "is_even" | "even") => "write `x % 2 == 0`",
+        ("int" | "uint", "is_odd" | "odd") => "write `x % 2 != 0`",
+        (
+            "int" | "uint",
+            "sin" | "cos" | "tan" | "asin" | "acos" | "atan" | "exp" | "ln" | "log2" | "log10" | "sqrt",
+        ) => {
             return Some(format!("write `f64.from x |> .{name}`"));
         }
         ("float", "log") => "`.ln` is the natural logarithm, and there are `.log2` and `.log10`",
-        ("int", "times") => "write `for _ in 0..x`",
-        ("int", "to_f" | "to_float") => "write `f64.from x`",
+        ("int" | "uint", "times") => "write `for _ in 0..x`",
+        ("int" | "uint", "to_f" | "to_float") => "write `f64.from x`",
         ("float", "to_i" | "to_int" | "trunc") => "`i64.truncate_from x` drops what is after the point",
-        ("int" | "float", _) => {
+        ("int" | "uint" | "float", _) => {
             let to = name.strip_prefix("to_").or_else(|| name.strip_prefix("as_")).filter(|t| INTS.contains(t))?;
             return Some(match kind {
-                "int" => format!("write `{to}.from x`"),
+                "int" | "uint" => format!("write `{to}.from x`"),
                 _ => format!("`{to}.truncate_from x` drops what is after the point"),
             });
         }

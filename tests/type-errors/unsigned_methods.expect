@@ -1,0 +1,4 @@
+error[type-mismatch]: a `i32` has no field or method `div_ceil`
+error[type-mismatch]: a `i32` has no field or method `is_power_of_two`
+error[type-mismatch]: a `i32` has no field or method `next_power_of_two`
+error[type-mismatch]: a `u128` has no field or method `next_power_of_two`

@@ -3422,6 +3422,8 @@ impl{args} nz::Show for {name}{args} {{
                         | "items.max"
                         | "items.min"
                         | "int.clamp"
+                        | "int.div_ceil"
+                        | "int.next_power_of_two"
                         | "float.clamp"
                         | "int.abs"
                         | "int.pow"

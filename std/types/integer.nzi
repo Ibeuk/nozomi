@@ -37,6 +37,17 @@ impl Integer
   /// end is above the upper one, the program stops.
   val clamp : self -> Self -> Self -> Self
 
+  /// How many lots of the other number it takes to reach this one, rounded up:
+  /// `101u32.div_ceil 10` is 11, for pages of 10 lines. Of `u8` to `u64` and
+  /// `usize` alone, for now. Dividing by zero stops the program.
+  val div_ceil : self -> Self -> Self
+  /// Is it 1, 2, 4, 8 and so on? `0` is not. Of `u8` to `u64` and `usize` alone.
+  val is_power_of_two : self -> bool
+  /// The smallest power of two that is at least this number: `100u32.next_power_of_two`
+  /// is 128, and `0` gives 1. If it doesn't fit in the type, the program stops.
+  /// Of `u8` to `u64` and `usize` alone, for now.
+  val next_power_of_two : self -> Self
+
   /// How many bits are set.
   val count_ones : self -> u32
   /// How many bits are 0 before the highest one that is set.

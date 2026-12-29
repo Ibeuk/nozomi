@@ -1,0 +1,3 @@
+/// The next power of two after the largest `u8` doesn't fit, so it stops.
+let main () =
+  print "#{u8.MAX.next_power_of_two}"
