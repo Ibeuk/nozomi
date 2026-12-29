@@ -26,6 +26,11 @@ impl Float
   val ceil : self -> Self
   /// The nearest whole number. A half goes away from zero.
   val round : self -> Self
+  /// The whole number toward zero: `(-2.7).trunc` is -2.0, and `(-0.3).trunc` is -0.0.
+  val trunc : self -> Self
+  /// What is left after the whole number toward zero: `2.75.fract` is 0.75, and
+  /// `(-2.75).fract` is -0.75.
+  val fract : self -> Self
   /// The number to the power of another one: `2.0.pow 0.5`.
   val pow : self -> Self -> Self
   /// e to the power of the number. `1.0.exp` is e itself.

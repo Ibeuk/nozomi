@@ -28,7 +28,7 @@ pub const STAND_INS: &[&str] = &[
     "String: len is_empty lower upper trim trim_start trim_end lines words chars bytes parse clone share push_str push clear contains starts_with ends_with split replace repeat find find_from parse_base get",
     "Vector: len is_empty pop first last last_mut clone share sum count max min reverse reversed sort enumerate push get contains insert remove swap split_off map filter fold any all find join zip sort_by sort_with extend take skip",
     "Map: len is_empty keys values clone get get_mut insert remove contains_key",
-    "integers: abs pow min max; floats: sqrt abs floor ceil round ieee_eq min max mul_add total_cmp; char: is_digit is_alphabetic is_alphanumeric is_whitespace is_uppercase is_lowercase is_punctuation to_digit lower upper",
+    "integers: abs pow min max; floats: sqrt abs floor ceil round trunc fract ieee_eq min max mul_add total_cmp; char: is_digit is_alphabetic is_alphanumeric is_whitespace is_uppercase is_lowercase is_punctuation to_digit lower upper",
     "Option: is_some is_none unwrap expect unwrap_or unwrap_or_else map; Result: is_ok is_err unwrap expect unwrap_or map map_err",
     "Vector.new Vector.from Vector.filled Map.new String.new String.from String.with_capacity, <int>.from <int>.try_from f64.from, <int>.MAX <int>.MIN f64.PI",
     "Io.read_line Io.read_all Io.write_bytes",
@@ -683,6 +683,8 @@ const ZERO_ARG: &[&str] = &[
     "float.floor",
     "float.ceil",
     "float.round",
+    "float.trunc",
+    "float.fract",
     "char.is_digit",
     "char.is_alphabetic",
     "char.is_alphanumeric",
@@ -1651,10 +1653,10 @@ pub fn call<'a>(
                 _ => Value::float(x.mul_add(y, z), false),
             })
         }
-        "float.sqrt" | "float.abs" | "float.floor" | "float.ceil" | "float.round" | "float.ieee_eq" | "float.min"
-        | "float.max" | "float.total_cmp" | "float.sin" | "float.cos" | "float.tan" | "float.asin" | "float.acos"
-        | "float.atan" | "float.atan2" | "float.exp" | "float.ln" | "float.log2" | "float.log10" | "float.pow"
-        | "float.is_nan" | "float.is_infinite" | "float.is_finite" => {
+        "float.sqrt" | "float.abs" | "float.floor" | "float.ceil" | "float.round" | "float.trunc" | "float.fract"
+        | "float.ieee_eq" | "float.min" | "float.max" | "float.total_cmp" | "float.sin" | "float.cos" | "float.tan"
+        | "float.asin" | "float.acos" | "float.atan" | "float.atan2" | "float.exp" | "float.ln" | "float.log2"
+        | "float.log10" | "float.pow" | "float.is_nan" | "float.is_infinite" | "float.is_finite" => {
             let Some(x) = r.as_float() else { return err(span, format!("`{}` needs a float", &name[6..])) };
             let other = || {
                 let v = a(0)?;
@@ -1667,6 +1669,8 @@ pub fn call<'a>(
                 "float.floor" => float(x.floor()),
                 "float.ceil" => float(x.ceil()),
                 "float.round" => float(x.round()),
+                "float.trunc" => float(x.trunc()),
+                "float.fract" => float(x.fract()),
                 "float.sin" => float(x.sin()),
                 "float.cos" => float(x.cos()),
                 "float.tan" => float(x.tan()),

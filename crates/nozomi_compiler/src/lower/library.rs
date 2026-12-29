@@ -250,6 +250,8 @@ impl<'a> Lowerer<'a> {
                     (Ty::Float(_), "floor") => "float.floor",
                     (Ty::Float(_), "ceil") => "float.ceil",
                     (Ty::Float(_), "round") => "float.round",
+                    (Ty::Float(_), "trunc") => "float.trunc",
+                    (Ty::Float(_), "fract") => "float.fract",
                     (Ty::Float(_), "sin") => "float.sin",
                     (Ty::Float(_), "cos") => "float.cos",
                     (Ty::Float(_), "tan") => "float.tan",

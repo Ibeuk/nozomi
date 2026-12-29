@@ -359,7 +359,7 @@ macro_rules! float_fns { ($($name:ident $f:ident)*) => { $(pub fn $name<T: Float
 pub trait Float: Copy { fn f64(self) -> f64; fn of(x: f64) -> Self; fn mul_add(self, a: Self, b: Self) -> Self; }
 impl Float for f64 { fn f64(self) -> f64 { self } fn of(x: f64) -> f64 { x } fn mul_add(self, a: f64, b: f64) -> f64 { f64::mul_add(self, a, b) } }
 impl Float for f32 { fn f64(self) -> f64 { self as f64 } fn of(x: f64) -> f32 { x as f32 } fn mul_add(self, a: f32, b: f32) -> f32 { f32::mul_add(self, a, b) } }
-float_fns!(float_sqrt sqrt float_abs abs float_floor floor float_ceil ceil float_round round);
+float_fns!(float_sqrt sqrt float_abs abs float_floor floor float_ceil ceil float_round round float_trunc trunc float_fract fract);
 float_fns!(float_sin sin float_cos cos float_tan tan float_asin asin float_acos acos float_atan atan);
 float_fns!(float_exp exp float_ln ln float_log2 log2 float_log10 log10);
 pub fn float_atan2<T: Float>(a: T, b: T) -> T { T::of(a.f64().atan2(b.f64())) }

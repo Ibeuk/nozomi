@@ -1,0 +1,16 @@
+/// `trunc` keeps the whole number toward zero, and `fract` keeps what is left,
+/// with the sign of the number itself.
+let main () =
+  print "#{2.7.trunc} #{(-2.7).trunc} #{2.75.fract} #{(-2.75).fract}"
+  print "#{0.3.trunc} #{(-0.3).trunc} #{0.3.fract} #{(-0.3).fract}"
+  print "#{0.0.trunc} #{(-0.0).trunc} #{0.0.fract} #{(-0.0).fract} #{(-2.0).fract}"
+  let nan: f64 = 0.0 / 0.0
+  print "#{nan.trunc} #{nan.fract} #{f64.INFINITY.trunc} #{f64.INFINITY.fract}"
+  print "#{(-f64.INFINITY).trunc} #{(-f64.INFINITY).fract}"
+  print "#{[2.7, -2.7].map f64.trunc:?} #{[2.75, -2.75].map f64.fract:?}"
+  let small: f32 = 2.75
+  let below: f32 = -2.75
+  let tiny: f32 = -0.3
+  let nan32: f32 = 0.0 / 0.0
+  print "#{small.trunc} #{below.trunc} #{small.fract} #{below.fract} #{tiny.trunc}"
+  print "#{nan32.trunc} #{nan32.fract} #{f32.INFINITY.trunc} #{f32.INFINITY.fract}"
