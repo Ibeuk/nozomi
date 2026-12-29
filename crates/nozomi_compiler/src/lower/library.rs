@@ -528,7 +528,14 @@ impl<'a> Lowerer<'a> {
         }
 
         // Parts of a Vector that stays.
-        if matches!(name, "chunks" | "windows") && (is_place(&recv) || !matches!(recv.ty, Ty::Vector(_))) && !range {
+        if matches!(name, "chunks" | "windows" | "chunk_by")
+            && (is_place(&recv) || !matches!(recv.ty, Ty::Vector(_)))
+            && !range
+        {
+            if name == "chunk_by" {
+                let f = self.arg(&a(0), Some(&Ty::Fn(vec![t.clone().by_ref(), t.clone().by_ref()], bx(Ty::Bool))));
+                return step("steps.chunk_by_of", vec![self.borrow(recv), f], vector(t).by_ref(), span);
+            }
             let n = self.arg_as(&a(0), &usize_);
             let name = if name == "chunks" { "steps.chunks_of" } else { "steps.windows_of" };
             return step(name, vec![self.borrow(recv), n], vector(t).by_ref(), span);
@@ -678,6 +685,11 @@ impl<'a> Lowerer<'a> {
                     vector(elem),
                     span,
                 )
+            }
+            "chunk_by" => {
+                let f =
+                    self.arg(&a(0), Some(&Ty::Fn(vec![elem.clone().by_ref(), elem.clone().by_ref()], bx(Ty::Bool))));
+                step("steps.chunk_by", vec![items, f], vector(elem), span)
             }
             "position" | "partition" => {
                 let f = self.arg(&a(0), Some(&Ty::Fn(vec![looked_at], bx(Ty::Bool))));

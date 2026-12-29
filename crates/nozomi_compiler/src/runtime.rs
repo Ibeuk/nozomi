@@ -1761,6 +1761,12 @@ pub(super) fn steps_chunks<I: Iterator>(it: I, size: usize, at: &str) -> Chunks<
 pub(super) fn steps_windows<I: Iterator<Item: Clone>>(it: I, size: usize, at: &str) -> Windows<I> { Windows(it, group_size("windows", size, at), None) }
 pub fn steps_chunks_of<'a, T>(items: List<'a, T>, size: usize, at: &str) -> ChunksOf<'a, T> { ChunksOf(items.0, group_size("chunks", size, at)) }
 pub fn steps_windows_of<'a, T>(items: List<'a, T>, size: usize, at: &str) -> WindowsOf<'a, T> { WindowsOf(items.0, group_size("windows", size, at)) }
+pub(super) fn steps_chunk_by<I: Iterator, F: FnMut(&I::Item, &I::Item) -> bool>(it: I, same: F) -> ChunkBy<I, F> {
+    ChunkBy(Some(it), None, same)
+}
+pub fn steps_chunk_by_of<'a, T, F: FnMut(&T, &T) -> bool>(items: List<'a, T>, same: F) -> ChunkByOf<'a, T, F> {
+    ChunkByOf(items.0, same)
+}
 pub fn items_collect<T>(it: impl Iterator<Item = T>) -> Vector<T> { it.collect() }
 
 pub struct FilterCopied<I, F>(I, F);
@@ -1879,6 +1885,54 @@ impl<'a, T> Iterator for ChunksOf<'a, T> {
     fn size_hint(&self) -> (usize, Option<usize>) {
         let count = if self.1 == 0 { self.0.len().min(1) } else { self.0.len().div_ceil(self.1) };
         (count, Some(count))
+    }
+}
+/// Neighbours that belong together, with the first item of the next run.
+pub(super) struct ChunkBy<I: Iterator, F>(Option<I>, Option<I::Item>, F);
+impl<I: Iterator, F: FnMut(&I::Item, &I::Item) -> bool> Iterator for ChunkBy<I, F> {
+    type Item = Vector<I::Item>;
+    fn next(&mut self) -> Option<Vector<I::Item>> {
+        let first = match self.1.take() {
+            Some(x) => x,
+            None => self.0.as_mut()?.next()?,
+        };
+        let mut run = Vector::default();
+        super::vector_push(&mut run, first);
+
+        while let Some(items) = &mut self.0 {
+            let Some(x) = items.next() else {
+                self.0 = None;
+                break;
+            };
+
+            if (self.2)(run.last().expect("a run has an item"), &x) {
+                super::vector_push(&mut run, x);
+            } else {
+                self.1 = Some(x);
+                break;
+            }
+        }
+
+        Some(run)
+    }
+}
+/// Parts of a list that stays, with the items that are left.
+pub struct ChunkByOf<'a, T, F>(&'a [T], F);
+impl<'a, T, F: FnMut(&T, &T) -> bool> Iterator for ChunkByOf<'a, T, F> {
+    type Item = List<'a, T>;
+    #[inline]
+    fn next(&mut self) -> Option<List<'a, T>> {
+        let mut end = 1;
+
+        while end < self.0.len() && (self.1)(&self.0[end - 1], &self.0[end]) {
+            end += 1;
+        }
+        if self.0.is_empty() {
+            return None;
+        }
+        let (run, rest) = self.0.split_at(end);
+        self.0 = rest;
+        Some(List(run))
     }
 }
 pub struct WindowsOf<'a, T>(&'a [T], usize);

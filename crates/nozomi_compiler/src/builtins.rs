@@ -893,6 +893,7 @@ const WITH_ARGS: &[&str] = &[
     "list.skip_while",
     "list.chunks",
     "list.windows",
+    "list.chunk_by",
     "map.get",
     "map.get_mut",
     "map.insert",
@@ -1497,7 +1498,7 @@ pub fn call<'a>(
         }
         "list.map" | "range.map" | "list.filter" | "range.filter" | "list.enumerate" | "range.enumerate"
         | "list.zip" | "list.take" | "list.skip" | "list.filter_map" | "list.flat_map" | "list.take_while"
-        | "list.skip_while" | "list.chunks" | "list.windows" => {
+        | "list.skip_while" | "list.chunks" | "list.windows" | "list.chunk_by" => {
             let step = name.split_once('.').expect("the type stands before the dot").1;
             Steps::add(Steps::of(&r, span)?, step, || a(0), span)
         }

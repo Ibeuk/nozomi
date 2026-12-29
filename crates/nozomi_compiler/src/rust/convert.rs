@@ -469,7 +469,8 @@ impl Printer<'_> {
             return put!(self, ")");
         }
 
-        if let (RustTy::Fn(ps, ret, Called { is_awaited: true, .. }), Kind::Closure { params, body, .. }) = (t, &x.kind) {
+        if let (RustTy::Fn(ps, ret, Called { is_awaited: true, .. }), Kind::Closure { params, body, .. }) = (t, &x.kind)
+        {
             return self.awaited_by_rust(ps, ret, params, body);
         }
 

@@ -345,10 +345,12 @@ fn lent_items(e: &Expr) -> Option<(&Expr, String)> {
 /// The list that a chain starts with, if that only lends its items.
 pub(super) fn lent_list(e: &Expr) -> Option<&Expr> {
     match &e.kind {
-        Kind::Std("items.borrowed" | "steps.chunks_of" | "steps.windows_of", xs) => match &xs[0].kind {
-            Kind::Ref(list) => Some(list),
-            _ => Some(&xs[0]),
-        },
+        Kind::Std("items.borrowed" | "steps.chunks_of" | "steps.windows_of" | "steps.chunk_by_of", xs) => {
+            match &xs[0].kind {
+                Kind::Ref(list) => Some(list),
+                _ => Some(&xs[0]),
+            }
+        }
         Kind::Std("steps.entries", _) => lent_map(e),
         Kind::Call(_, xs) | Kind::Std(_, xs) => lent_list(xs.first()?),
         _ => None,
@@ -357,9 +359,10 @@ pub(super) fn lent_list(e: &Expr) -> Option<&Expr> {
 /// Does it give items, or parts, of a list that stays?
 fn is_lent(e: &Expr) -> bool {
     match &e.kind {
-        Kind::Std("items.collect" | "items.borrowed" | "steps.chunks_of" | "steps.windows_of", _) => {
-            lent_list(e).is_some()
-        }
+        Kind::Std(
+            "items.collect" | "items.borrowed" | "steps.chunks_of" | "steps.windows_of" | "steps.chunk_by_of",
+            _,
+        ) => lent_list(e).is_some(),
         _ => lent_items(e).is_some(),
     }
 }

@@ -938,7 +938,7 @@ const SEARCHES: &[&str] = &[
 /// `Intrinsics`, which only the library uses.
 const BUILT_IN: &str = "len is_empty lower upper trim trim_start trim_end clone share lines words chars bytes parse parse_base push_str push clear \
     contains starts_with ends_with split replace repeat find find_from get count pop first last iter collect sum product max min \
-    reverse reversed sort enumerate insert remove map filter filter_map flat_map take_while skip_while chunks windows \
+    reverse reversed sort enumerate insert remove map filter filter_map flat_map take_while skip_while chunks windows chunk_by \
     fold any all join zip sort_by sort_with par_sort par_sort_by par_sort_with swap split_off \
     extend take skip read write drop_in_place add copy_from as_const is_null spawn spawn_isolated load store \
     fetch_add fetch_sub keys values contains_key abs pow mul_add sqrt floor ceil round trunc fract clamp ieee_eq total_cmp is_digit \
@@ -1030,6 +1030,7 @@ pub(super) fn builtin_method(key: &str, name: &str) -> Option<&'static str> {
         ("Vector", "filter_map") => "Vector<T> -> (T -> U?) -> Vector<U>",
         ("Vector", "flat_map") => "Vector<T> -> (T -> Vector<U>) -> Vector<U>",
         ("Vector", "chunks" | "windows") => "Vector<T> -> usize -> Vector<Vector<T>>",
+        ("Vector", "chunk_by") => "Vector<T> -> (T -> T -> bool) -> Vector<Vector<T>>",
         ("MutPtr", "read") => "MutPtr<T> -> T",
         ("MutPtr", "write") => "MutPtr<T> -> T -> ()",
         ("MutPtr", "drop_in_place") => "MutPtr<T> -> ()",

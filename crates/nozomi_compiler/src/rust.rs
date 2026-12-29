@@ -3329,14 +3329,15 @@ impl{args} nz::Show for {name}{args} {{
 
                 put!(self, ")");
             }
-            "steps.filter" | "steps.take_while" | "steps.skip_while" | "items.find" | "items.position"
-            | "items.partition" | "items.max_by" | "items.min_by" | "items.max_with" | "items.min_with"
+            "steps.filter" | "steps.take_while" | "steps.skip_while" | "steps.chunk_by" | "steps.chunk_by_of"
+            | "items.find" | "items.position" | "items.partition" | "items.max_by" | "items.min_by"
+            | "items.max_with" | "items.min_with"
                 if takes_wide(&xs[1]) =>
             {
                 let (before, after) = if n == "items.partition" { self.two_vectors(&e.ty) } else { Default::default() };
                 put!(self, "{before}nz::{}(", n.replace('.', "_"));
                 self.expr(&xs[0]);
-                put!(self, ", nz::by_lend{}(", if n.ends_with("_with") { "_2" } else { "" });
+                put!(self, ", nz::by_lend{}(", if n.ends_with("_with") || n.contains("chunk_by") { "_2" } else { "" });
                 self.expr(&xs[1]);
                 put!(self, ")){after}");
             }
@@ -3553,7 +3554,7 @@ impl{args} nz::Show for {name}{args} {{
                 if n == "steps.flat_map_lent" && matches!(&e.ty, Ty::Vector(t) if is_wide(t)) {
                     put!(self, ".map(nz::lend)");
                 }
-                if matches!(n, "steps.chunks" | "steps.windows") {
+                if matches!(n, "steps.chunks" | "steps.windows" | "steps.chunk_by") {
                     let chunk = if let Ty::Vector(chunk) = &e.ty { chunk.strip() } else { &e.ty };
                     let items = if let Ty::Vector(t) = chunk { self.lasting_items(t) } else { None };
 

@@ -24,6 +24,7 @@ pub fn takes_steps(name: &str) -> bool {
             | "skip_while"
             | "chunks"
             | "windows"
+            | "chunk_by"
             | "zip"
             | "iter"
             | "collect"
@@ -80,6 +81,8 @@ enum Step<'a> {
     Chunks(Option<Before<'a>>, i64),
     /// The last one is the window before.
     Windows(Before<'a>, i64, Option<Vec<Value<'a>>>),
+    /// The first item of the next run, when it is already known.
+    ChunkBy(Option<Before<'a>>, Option<Value<'a>>, Value<'a>, Span),
     Zip(Before<'a>, Before<'a>),
 }
 
@@ -132,6 +135,7 @@ impl<'a> Steps<'a> {
                     _ => Step::Windows(before, size, None),
                 }
             }
+            "chunk_by" => Step::ChunkBy(Some(before), None, arg()?, span.clone()),
             "zip" => Step::Zip(before, Steps::of(&arg()?, span)?),
             _ => unreachable!("not a step: {name}"),
         };
@@ -263,6 +267,36 @@ impl<'a> Steps<'a> {
                 }
 
                 Some(Value::list(window.iter().map(Value::copied).collect()))
+            }
+            Step::ChunkBy(before, start, same, span) => {
+                let Some(first) = (match start.take() {
+                    Some(x) => Some(x),
+                    None => match before {
+                        Some(from) => from.next(it)?,
+                        None => None,
+                    },
+                }) else {
+                    *before = None;
+                    return Ok(None);
+                };
+                let mut run = vec![first];
+
+                while let Some(from) = before {
+                    let Some(x) = from.next(it)? else {
+                        *before = None;
+                        break;
+                    };
+                    let last = run.last().expect("a run has an item").clone();
+
+                    if let Value::Bool(true) = it.apply(same, vec![(None, last), (None, x.clone())], span)? {
+                        run.push(x);
+                    } else {
+                        *start = Some(x);
+                        break;
+                    }
+                }
+
+                Some(Value::list(run))
             }
             Step::Zip(a, b) => match a.next(it)? {
                 Some(x) => b.next(it)?.map(|y| Value::tuple(vec![x, y])),

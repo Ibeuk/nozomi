@@ -157,6 +157,10 @@ impl Vector<T>
   /// They are parts, as in `chunks`. In a chain they are copies, as an item is in more than
   /// one of them.
   val windows : &self -> usize -> Vector<&Vector<T>>
+  /// Neighbours that belong together, in runs. The function gets two neighbours and says
+  /// whether they stay together: `"aaabcc".chars.collect.chunk_by (fun a b -> a == b)` has
+  /// three runs. They are parts, as in `chunks`. In a chain they are lists of their own.
+  val chunk_by : &self -> (&T -> &T -> bool) -> Vector<&Vector<T>>
   /// The items that pass the test, and those that don't.
   val partition : &self -> (&T -> bool) -> (Vector<&T>, Vector<&T>)
   /// The items with the same key together, in a Map.

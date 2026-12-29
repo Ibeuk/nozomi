@@ -1478,7 +1478,7 @@ impl<'a> Lowerer<'a> {
         let (Kind::Local(_), Ty::Vector(t)) = (&recv.kind, &recv.ty) else { return false };
         let is_step = matches!(
             name,
-            "take" | "skip" | "filter" | "reversed" | "take_while" | "skip_while" | "chunks" | "windows"
+            "take" | "skip" | "filter" | "reversed" | "take_while" | "skip_while" | "chunks" | "windows" | "chunk_by"
         );
         self.last_steps.contains(span) && !self.is_copy(t) && (is_step || self.gets_items(name))
     }

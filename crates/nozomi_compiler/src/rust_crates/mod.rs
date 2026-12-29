@@ -114,7 +114,11 @@ pub struct Derives {
 impl Crates {
     /// The function of the runtime that runs an `async` function.
     pub fn run(&self) -> &'static str {
-        if self.has_tokio() { "run_beside_tokio" } else { "run" }
+        if self.has_tokio() {
+            "run_beside_tokio"
+        } else {
+            "run"
+        }
     }
     /// Is one of them built on Tokio, or is it Tokio itself?
     pub fn has_tokio(&self) -> bool {
