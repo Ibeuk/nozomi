@@ -591,13 +591,30 @@ fn a_change_that_fails_changes_nothing() {
     // Its own package is missing, so nothing can be locked.
     write(
         &here,
-        &[("half/package.toml", "[package]\nname = \"half\"\n\n[dependencies]\ngone = { path = \"../gone\" }\n")],
+        &[
+            ("half/package.toml", "[package]\nname = \"half\"\n\n[dependencies]\ngone = { path = \"../gone\" }\n"),
+            ("half/src/lib.nz", ""),
+        ],
     );
     write(
         &here,
-        &[("back/package.toml", "[package]\nname = \"back\"\n\n[dependencies]\napp = { path = \"../app\" }\n")],
+        &[
+            ("back/package.toml", "[package]\nname = \"back\"\n\n[dependencies]\napp = { path = \"../app\" }\n"),
+            ("back/src/lib.nz", ""),
+        ],
     );
-    write(&here, &[("wants/package.toml", "[package]\nname = \"wants\"\n\n[rust]\nmissing = \"1\"\n")]);
+    write(
+        &here,
+        &[("wants/package.toml", "[package]\nname = \"wants\"\n\n[rust]\nmissing = \"1\"\n"), ("wants/src/lib.nz", "")],
+    );
+    // A program has no library for others to use.
+    let tool = [("package.toml", "[package]\nname = \"tool\"\n"), ("src/main.nz", "let main () = print 1.5\n")];
+    write(&here.join("tool"), &tool);
+    write(&here.join("toolgit"), &tool);
+    git(&here.join("toolgit"), &["init", "--quiet", "-b", "main"]);
+    git(&here.join("toolgit"), &["add", "-A"]);
+    git(&here.join("toolgit"), &["commit", "--quiet", "-m", "one"]);
+    let tool_url = here.join("toolgit").display().to_string();
     // A first package that isn't there makes no file.
     let (is_added, out) = nozomi(&app, &["add", "greet@7"]);
     assert!(!is_added && out.contains("error: Cargo can't"), "{out}");
@@ -628,6 +645,14 @@ fn a_change_that_fails_changes_nothing() {
         "= help: it is a Rust crate: write its name and `{ path = \"../crate\" }` under `[rust]`",
     );
     fails(&["add", "--path", "../noname"], "= help: say one before it, as in `nozomi add shop --path ../shop`");
+    fails(
+        &["add", "--path", "../tool"],
+        "error: `../tool` has no `src/lib.nz`, so `tool` is a program, not a package for others",
+    );
+    fails(
+        &["add", "--git", &tool_url],
+        &format!("error: `{tool_url}` has no `src/lib.nz` for `tool`, so it is a program, not a package for others"),
+    );
     fails(&["add", "No Name", "--path", "../noname"], "`No Name` can't be the name of a package");
     fails(&["add", "--path", "../half"], "where `gone` should be");
     fails(&["add", "--path", "../back"], "needs itself");

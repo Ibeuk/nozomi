@@ -5,7 +5,7 @@
 
 use super::manifest::{entries, with, without, Table};
 use super::{
-    dependencies, last_part, libraries, lock_of_cargo, names, shown, source, with_cargo, Lock, Locked, Packages,
+    dependencies, last_part, libraries, lock_of_cargo, named, names, shown, source, with_cargo, Lock, Locked, Packages,
     Problem, Source,
 };
 use crate::export::way;
@@ -87,13 +87,31 @@ impl Project {
                     Some(name) => name.to_string(),
                     None => name_in(&to, &way)?,
                 };
+                source(&name, &vec![("path".into(), way.clone())]).map_err(|e| (e, None))?;
+                // Without a library, it is a program: others can use nothing of it.
+                if !to.join("src/lib.nz").is_file() {
+                    let message =
+                        format!("`{way}` has no `src/lib.nz`, so `{name}` is a program, not a package for others");
+                    return Err((message, None));
+                }
                 (Table::Packages, format!("{name} = {{ path = {} }}", quoted(&way)?))
             }
             Place::Git(url, wanted) => {
+                if let Some(name) = name {
+                    source(name, &vec![("git".into(), url.to_string())]).map_err(|e| (e, None))?;
+                }
+                let repository = lock.fetch(name.unwrap_or_else(|| last_part(url)), url, wanted)?;
                 let name = match name {
                     Some(name) => name.to_string(),
-                    None => name_at_top(&lock.fetch(last_part(url), url, wanted)?, url)?,
+                    None => name_at_top(&repository, url)?,
                 };
+                // Without a library, it is a program: others can use nothing of it.
+                if !named(&repository, &name, url)?.join("src/lib.nz").is_file() {
+                    let message = format!(
+                        "`{url}` has no `src/lib.nz` for `{name}`, so it is a program, not a package for others"
+                    );
+                    return Err((message, None));
+                }
                 let version = match wanted.split_once(' ') {
                     Some((key, value)) => format!(", {key} = {}", quoted(value)?),
                     None => String::new(),
