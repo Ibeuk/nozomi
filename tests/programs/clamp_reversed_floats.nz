@@ -1,0 +1,6 @@
+/// The message shows floats as `print` does, also an `f32`.
+let main () =
+  let lower: f32 = 0.1
+  let upper: f32 = 0.0
+  let x: f32 = 0.5
+  print (x.clamp lower upper)

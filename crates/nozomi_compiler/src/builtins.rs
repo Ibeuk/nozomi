@@ -1665,20 +1665,22 @@ pub fn call<'a>(
             })
         }
         "float.clamp" => {
-            let Some(x) = r.as_float() else { return err(span, "`clamp` needs a float") };
-            let bound = |v: Value<'a>| {
-                v.as_float().map_or_else(|| err(span, format!("expected a float, found {}", v.type_name())), Ok)
+            let (lo, hi) = (a(0)?, a(1)?);
+            let (Some(x), Some(low), Some(high)) = (r.as_float(), lo.as_float(), hi.as_float()) else {
+                return err(span, "`clamp` needs three floats");
             };
-            let (lo, hi) = (bound(a(0)?)?, bound(a(1)?)?);
 
-            if !(lo <= hi) {
-                err(span, format!("`clamp` needs its lower end at or below its upper end, found {lo} and {hi}"))
-            } else {
-                Ok(Value::float(
-                    if x.is_nan() { x } else { float_max(float_min(x, hi), lo) },
-                    matches!(r, Value::Single(_)),
-                ))
+            // An end that is NaN isn't in order either.
+            if !(low <= high) {
+                let (lo, hi) = (debug(&lo), debug(&hi));
+                return err(
+                    span,
+                    format!("`clamp` needs its lower end at or below its upper end, found {lo} and {hi}"),
+                );
             }
+
+            let kept = if x.is_nan() { x } else { float_max(float_min(x, high), low) };
+            Ok(Value::float(kept, matches!(r, Value::Single(_))))
         }
         "float.sqrt" | "float.abs" | "float.floor" | "float.ceil" | "float.round" | "float.trunc" | "float.fract"
         | "float.ieee_eq" | "float.min" | "float.max" | "float.total_cmp" | "float.sin" | "float.cos" | "float.tan"

@@ -1,0 +1,4 @@
+/// An end that is no number stops the program too.
+let main () =
+  let nan: f64 = 0.0 / 0.0
+  print (0.5.clamp 0.0 nan)

@@ -396,11 +396,10 @@ pub fn float_max<T: Float>(a: T, b: T) -> T {
 }
 /// Then equal numbers are joined: only the signs of two zeros can differ in them.
 const ZEROS_ARE_OPEN: bool = cfg!(any(miri, not(target_arch = "aarch64")));
-pub fn float_clamp<T: Float>(x: T, lo: T, hi: T, at: &str) -> T {
-    let (x, lo, hi) = (x.f64(), lo.f64(), hi.f64());
-
-    if !(lo <= hi) { clamp_ends(&lo, &hi, at) }
-    if x.is_nan() { T::of(x) } else { float_max(float_min(T::of(x), T::of(hi)), T::of(lo)) }
+pub fn float_clamp<T: Float + Show>(x: T, lo: T, hi: T, at: &str) -> T {
+    // An end that is NaN isn't in order either.
+    if !(lo.f64() <= hi.f64()) { clamp_ends(&lo, &hi, at) }
+    if x.f64().is_nan() { x } else { float_max(float_min(x, hi), lo) }
 }
 pub fn float_mul_add<T: Float>(x: T, a: T, b: T) -> T { x.mul_add(a, b) }
 pub fn float_ieee_eq<T: Float>(a: T, b: T) -> bool { a.f64() == b.f64() }
